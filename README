@@ -40,6 +40,10 @@ sudo add-apt-repository ppa:sane-project/sane-release
 sudo apt update
 sudo apt install libsane libsane-common sane-utils
 
+On openSUSE, SANE is available as pre-built packages:
+
+sudo zypper install sane-backends
+
 
 Prerequisites
 =============

@@ -9,6 +9,7 @@
 
 #include "../../backend/net.c"
 
+#include <signal.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -226,6 +227,114 @@ test_add_device_port_identity (void)
     }
 }
 
+static int
+init_lost_connection (Net_Device * dev)
+{
+  int sv[2];
+
+  memset (dev, 0, sizeof (*dev));
+  dev->name = "localhost";
+  dev->ctl = -1;
+
+  if (socketpair (AF_UNIX, SOCK_STREAM, 0, sv) < 0)
+    return -1;
+
+  sanei_w_init (&dev->wire, sanei_codec_bin_init);
+  dev->wire.io.fd = sv[0];
+  dev->wire.io.read = read;
+  dev->wire.io.write = write;
+  dev->ctl = sv[0];
+
+  close (sv[1]);
+
+  return 0;
+}
+
+static void
+test_get_parameters_disconnected (void)
+{
+  Net_Device dev;
+  Net_Scanner scanner;
+  SANE_Parameters params, expected;
+  SANE_Status status;
+
+  if (init_lost_connection (&dev) < 0)
+    {
+      fprintf (stderr, "get_parameters disconnected: socketpair failed (%s)\n",
+	       strerror (errno));
+      failures++;
+      return;
+    }
+
+  memset (&scanner, 0, sizeof (scanner));
+  scanner.hw = &dev;
+
+  memset (&params, 0x5a, sizeof (params));
+  memcpy (&expected, &params, sizeof (expected));
+
+  status = sane_get_parameters (&scanner, &params);
+
+  if (status != SANE_STATUS_IO_ERROR)
+    {
+      fprintf (stderr, "get_parameters disconnected: expected io error, "
+	       "got %d\n", status);
+      failures++;
+    }
+
+  if (memcmp (&params, &expected, sizeof (params)) != 0)
+    {
+      fprintf (stderr, "get_parameters disconnected: parameters were "
+	       "modified\n");
+      failures++;
+    }
+
+  close (dev.ctl);
+  sanei_w_exit (&dev.wire);
+}
+
+static void
+test_start_disconnected (void)
+{
+  Net_Device dev;
+  Net_Scanner scanner;
+  SANE_Status status;
+#ifdef NET_USES_AF_INDEP
+  struct addrinfo ai;
+#endif
+
+  if (init_lost_connection (&dev) < 0)
+    {
+      fprintf (stderr, "start disconnected: socketpair failed (%s)\n",
+	       strerror (errno));
+      failures++;
+      return;
+    }
+
+#ifdef NET_USES_AF_INDEP
+  memset (&ai, 0, sizeof (ai));
+  ai.ai_family = AF_INET;
+  dev.addr_used = &ai;
+#else
+  dev.addr.sa_family = AF_INET;
+#endif
+
+  memset (&scanner, 0, sizeof (scanner));
+  scanner.hw = &dev;
+  scanner.data = -1;
+
+  status = sane_start (&scanner);
+
+  if (status != SANE_STATUS_IO_ERROR)
+    {
+      fprintf (stderr, "start disconnected: expected io error, got %d\n",
+	       status);
+      failures++;
+    }
+
+  close (dev.ctl);
+  sanei_w_exit (&dev.wire);
+}
+
 int
 main (void)
 {
@@ -234,6 +343,9 @@ main (void)
   test_parse_host_port ();
   test_env_list ();
   test_add_device_port_identity ();
+  signal (SIGPIPE, SIG_IGN);
+  test_get_parameters_disconnected ();
+  test_start_disconnected ();
 
   return failures == 0 ? EXIT_SUCCESS : EXIT_FAILURE;
 }

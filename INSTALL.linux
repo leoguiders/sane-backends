@@ -28,6 +28,10 @@ $ make install
          - libsnmp-dev or similar
          - libpoppler-glib-dev or similar
 
+         On SLES/openSUSE, the packages are libusb-compat-devel,
+         libusb-1_0-devel, libjpeg8-devel, libpng16-devel, libcurl-devel,
+         libxml2-devel, net-snmp-devel and libpoppler-glib-devel.
+
 2.2. Get the latest SANE backend from git:
       You can download "daily git snapshot" from here:
 

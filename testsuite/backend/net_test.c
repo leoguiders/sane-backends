@@ -9,6 +9,7 @@
 
 #include "../../backend/net.c"
 
+#include <signal.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -226,6 +227,210 @@ test_add_device_port_identity (void)
     }
 }
 
+static int
+init_lost_connection (Net_Device * dev)
+{
+  int sv[2];
+
+  memset (dev, 0, sizeof (*dev));
+  dev->name = "localhost";
+  dev->ctl = -1;
+
+  if (socketpair (AF_UNIX, SOCK_STREAM, 0, sv) < 0)
+    return -1;
+
+  sanei_w_init (&dev->wire, sanei_codec_bin_init);
+  dev->wire.io.fd = sv[0];
+  dev->wire.io.read = read;
+  dev->wire.io.write = write;
+  dev->ctl = sv[0];
+
+  close (sv[1]);
+
+  return 0;
+}
+
+static int
+init_get_devices_partial_reply (Net_Device * dev, int sv[2])
+{
+  static char name[] = "device";
+  static char vendor[] = "vendor";
+  static char model[] = "model";
+  static char type[] = "flatbed scanner";
+  Wire peer;
+  SANE_Device device;
+  SANE_Device *device_ptr = &device;
+  SANE_Word word;
+
+  if (socketpair (AF_UNIX, SOCK_STREAM, 0, sv) < 0)
+    return -1;
+
+  memset (dev, 0, sizeof (*dev));
+  dev->name = "localhost";
+  sanei_w_init (&dev->wire, sanei_codec_bin_init);
+  dev->wire.io.fd = sv[0];
+  dev->wire.io.read = read;
+  dev->wire.io.write = write;
+  dev->ctl = sv[0];
+  dev->port = 6566;
+
+  memset (&device, 0, sizeof (device));
+  device.name = name;
+  device.vendor = vendor;
+  device.model = model;
+  device.type = type;
+
+  sanei_w_init (&peer, sanei_codec_bin_init);
+  peer.io.fd = sv[1];
+  peer.io.read = read;
+  peer.io.write = write;
+
+  /* like sanei_w_get_devices_reply in encode mode, but the NULL
+     terminator of the device list is never sent, so the client's
+     decode of the reply is truncated mid-array */
+  sanei_w_set_dir (&peer, WIRE_ENCODE);
+  word = SANE_STATUS_GOOD;
+  sanei_w_word (&peer, &word);
+  word = 2;
+  sanei_w_word (&peer, &word);
+  sanei_w_device_ptr (&peer, &device_ptr);
+
+  if (peer.status != 0)
+    {
+      fprintf (stderr, "get_devices leak: encoding the reply failed\n");
+      sanei_w_exit (&peer);
+      sanei_w_exit (&dev->wire);
+      close (sv[0]);
+      close (sv[1]);
+      return -1;
+    }
+
+  sanei_w_set_dir (&peer, WIRE_DECODE);
+
+  shutdown (sv[1], SHUT_WR);
+
+  sanei_w_exit (&peer);
+  return 0;
+}
+
+static void
+test_get_devices_leak (void)
+{
+  Net_Device dev;
+  const SANE_Device **device_list;
+  int sv[2];
+
+  if (init_get_devices_partial_reply (&dev, sv) < 0)
+    {
+      fprintf (stderr, "get_devices leak: setup failed\n");
+      failures++;
+      return;
+    }
+
+  first_device = &dev;
+  dev.next = NULL;
+
+  sane_get_devices (&device_list, SANE_FALSE);
+
+  if (dev.wire.allocated_memory != 0)
+    {
+      fprintf (stderr, "get_devices leak: wire still holds %d bytes of "
+	       "unfreed memory\n", dev.wire.allocated_memory);
+      failures++;
+    }
+
+  first_device = NULL;
+
+  sanei_w_exit (&dev.wire);
+  close (sv[0]);
+  close (sv[1]);
+}
+
+static void
+test_get_parameters_disconnected (void)
+{
+  Net_Device dev;
+  Net_Scanner scanner;
+  SANE_Parameters params, expected;
+  SANE_Status status;
+
+  if (init_lost_connection (&dev) < 0)
+    {
+      fprintf (stderr, "get_parameters disconnected: socketpair failed (%s)\n",
+	       strerror (errno));
+      failures++;
+      return;
+    }
+
+  memset (&scanner, 0, sizeof (scanner));
+  scanner.hw = &dev;
+
+  memset (&params, 0x5a, sizeof (params));
+  memcpy (&expected, &params, sizeof (expected));
+
+  status = sane_get_parameters (&scanner, &params);
+
+  if (status != SANE_STATUS_IO_ERROR)
+    {
+      fprintf (stderr, "get_parameters disconnected: expected io error, "
+	       "got %d\n", status);
+      failures++;
+    }
+
+  if (memcmp (&params, &expected, sizeof (params)) != 0)
+    {
+      fprintf (stderr, "get_parameters disconnected: parameters were "
+	       "modified\n");
+      failures++;
+    }
+
+  close (dev.ctl);
+  sanei_w_exit (&dev.wire);
+}
+
+static void
+test_start_disconnected (void)
+{
+  Net_Device dev;
+  Net_Scanner scanner;
+  SANE_Status status;
+#ifdef NET_USES_AF_INDEP
+  struct addrinfo ai;
+#endif
+
+  if (init_lost_connection (&dev) < 0)
+    {
+      fprintf (stderr, "start disconnected: socketpair failed (%s)\n",
+	       strerror (errno));
+      failures++;
+      return;
+    }
+
+#ifdef NET_USES_AF_INDEP
+  memset (&ai, 0, sizeof (ai));
+  ai.ai_family = AF_INET;
+  dev.addr_used = &ai;
+#else
+  dev.addr.sa_family = AF_INET;
+#endif
+
+  memset (&scanner, 0, sizeof (scanner));
+  scanner.hw = &dev;
+  scanner.data = -1;
+
+  status = sane_start (&scanner);
+
+  if (status != SANE_STATUS_IO_ERROR)
+    {
+      fprintf (stderr, "start disconnected: expected io error, got %d\n",
+	       status);
+      failures++;
+    }
+
+  close (dev.ctl);
+  sanei_w_exit (&dev.wire);
+}
+
 int
 main (void)
 {
@@ -234,6 +439,10 @@ main (void)
   test_parse_host_port ();
   test_env_list ();
   test_add_device_port_identity ();
+  signal (SIGPIPE, SIG_IGN);
+  test_get_devices_leak ();
+  test_get_parameters_disconnected ();
+  test_start_disconnected ();
 
   return failures == 0 ? EXIT_SUCCESS : EXIT_FAILURE;
 }

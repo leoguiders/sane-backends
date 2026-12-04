@@ -1342,9 +1342,18 @@ sane_get_devices (const SANE_Device *** device_list, SANE_Bool local_only)
 	      continue;
 	    }
 	}
+      memset (&reply, 0, sizeof (reply));
       sanei_w_call (&dev->wire, SANE_NET_GET_DEVICES,
 		    (WireCodecFunc) sanei_w_void, 0,
 		    (WireCodecFunc) sanei_w_get_devices_reply, &reply);
+      if (dev->wire.status != 0)
+	{
+	  DBG (1, "sane_get_devices: ignoring failure to get devices from %s\n",
+	       dev->name);
+	  sanei_w_free (&dev->wire,
+			(WireCodecFunc) sanei_w_get_devices_reply, &reply);
+	  continue;
+	}
       if (reply.status != SANE_STATUS_GOOD)
 	{
 	  DBG (1, "sane_get_devices: ignoring rpc-returned status %s\n",
@@ -1917,6 +1926,13 @@ sane_control_option (SANE_Handle handle, SANE_Int option,
 
   do
     {
+      if (s->hw->wire.status != 0)
+	{
+	  DBG (1, "sane_control_option: control option rpc call failed (%s)\n",
+	       strerror (s->hw->wire.status));
+	  return SANE_STATUS_IO_ERROR;
+	}
+
       status = reply.status;
       need_auth = (reply.resource_to_authorize != 0);
       if (need_auth)
@@ -1992,6 +2008,13 @@ sane_get_parameters (SANE_Handle handle, SANE_Parameters * params)
   sanei_w_call (&s->hw->wire, SANE_NET_GET_PARAMETERS,
 		(WireCodecFunc) sanei_w_word, &s->handle,
 		(WireCodecFunc) sanei_w_get_parameters_reply, &reply);
+
+  if (s->hw->wire.status != 0)
+    {
+      DBG (1, "sane_get_parameters: get parameters rpc call failed (%s)\n",
+	   strerror (s->hw->wire.status));
+      return SANE_STATUS_IO_ERROR;
+    }
 
   status = reply.status;
   *params = reply.params;
@@ -2072,6 +2095,14 @@ sane_start (SANE_Handle handle)
 		(WireCodecFunc) sanei_w_start_reply, &reply);
   do
     {
+      if (s->hw->wire.status != 0)
+	{
+	  DBG (1, "sane_start: start rpc call failed (%s)\n",
+	       strerror (s->hw->wire.status));
+	  close (fd);
+	  return SANE_STATUS_IO_ERROR;
+	}
+
       status = reply.status;
       port = reply.port;
       if (reply.byte_order == 0x1234)
@@ -2189,6 +2220,13 @@ sane_start (SANE_Handle handle)
 		(WireCodecFunc) sanei_w_start_reply, &reply);
   do
     {
+      if (s->hw->wire.status != 0)
+	{
+	  DBG (1, "sane_start: start rpc call failed (%s)\n",
+	       strerror (s->hw->wire.status));
+	  close (fd);
+	  return SANE_STATUS_IO_ERROR;
+	}
 
       status = reply.status;
       port = reply.port;

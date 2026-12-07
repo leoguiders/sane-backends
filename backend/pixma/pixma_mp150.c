@@ -1292,11 +1292,12 @@ post_process_image_data (pixma_t * s, pixma_imagebuf_t * ib)
                            sptr, dptr, mp->linebuf));*/
 
           /* special image format for *most* devices at high dpi.
-           * MP220, MP280, MX360 and generation 5 scanners are exceptions */
+           * MP220, MP280, MX360, MX410 and generation 5 scanners are exceptions */
           if (n > 1
               && s->cfg->pid != MP220_PID
               && s->cfg->pid != MP280_PID
               && s->cfg->pid != MX360_PID
+              && s->cfg->pid != MX410_PID
               && (mp->generation < 5
                   /* generation 5 scanners *with* special image format */
                   || s->cfg->pid == MG2200_PID

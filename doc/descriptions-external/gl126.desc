@@ -1,0 +1,50 @@
+;
+; SANE Backend specification file
+;
+; It's basically emacs-lisp --- so ";" indicates comment to end of line.
+; All syntactic elements are keyword tokens, followed by a string or
+;  keyword argument, as specified.
+;
+; ":backend" *must* be specified.
+; All other information is optional (but what good is the file without it?).
+;
+; See doc/descriptions.txt for details.
+
+:backend "gl126"                  ; name of backend
+;:version "1.6.0"                 ; version of backend (or "unmaintained")
+;:manpage "sane-template"         ; name of manpage (if it exists)
+:url "https://github.com/trivurus/sane-plustek-opticslim" ; backend's web page
+:comment "Native x86_64 Linux driver (SANE 1.0 backend libsane-gl126.so, command-line utility gl126_tool, GTK3 configuration GUI, and non-blocking front-panel button daemon) for A3 and A4 flatbed scanners built on the Genesys Logic GL126 platform, verified on live Plustek OpticSlim 1180 hardware. Binary-only proprietary release SANE backend free for non-commercial use."
+
+:devicetype :scanner              ; start of a list of devices....
+                                  ; other types:  :stillcam, :vidcam,
+                                  ;               :meta, :api
+
+:mfg "Plustek"                    ; name a manufacturer
+:url "https://plustek.com/"       ; manufacturer's URL
+
+
+:model "OpticSlim 1180/OpticSlim A3"
+:status :good
+:interface "USB"
+:usbid "0x07b3" "0x140b"
+
+:model "OpticSlim 1180 (rev 2)"
+:status :good
+:interface "USB"
+:usbid "0x07b3" "0x1444"
+
+:model "OpticSlim 1680/1680H"
+:status :good
+:interface "USB"
+:usbid "0x07b3" "0x1411"
+
+:model "OpticSlim 2680"
+:status :good
+:interface "USB"
+:usbid "0x07b3" "0x140d"
+
+:model "OpticSlim 2680H"
+:status :good
+:interface "USB"
+:usbid "0x07b3" "0x140c"

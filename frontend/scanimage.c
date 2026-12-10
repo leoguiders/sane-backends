@@ -1397,6 +1397,47 @@ write_png_line (png_structp png_ptr, png_bytep line, int line_length,
 }
 #endif
 
+#ifdef HAVE_LIBJPEG
+static SANE_Int
+pdf_image_type (SANE_Frame format, int depth)
+{
+  if (format == SANE_FRAME_GRAY)
+    return depth == 1 ? SANE_PDF_IMAGE_MONO : SANE_PDF_IMAGE_GRAY;
+  return SANE_PDF_IMAGE_COLOR;
+}
+
+static void
+write_jpeg_line (struct jpeg_compress_struct *cinfo, JSAMPLE *line,
+		 int line_length, int depth, SANE_Bool is_line_big_endian)
+{
+  if (depth == 1)
+    {
+      int col1, col8;
+      JSAMPLE *buf8 = malloc (line_length * 8);
+      for (col1 = 0; col1 < line_length; col1++)
+	for (col8 = 0; col8 < 8; col8++)
+	  buf8[col1 * 8 + col8]
+	    = (line[col1] & (1 << (8 - col8 - 1))) ? 0 : 0xff;
+      jpeg_write_scanlines (cinfo, &buf8, 1);
+      free (buf8);
+    }
+  else if (depth == 16)
+    {
+      /* JPEG is an 8-bit format, so we need to throw away the low
+         byte from each 16-bit value. */
+      int col;
+      JSAMPLE *buf8 = malloc (line_length / 2);
+      for (col = 0; col < line_length; col += 2)
+	buf8[col / 2]
+	  = is_line_big_endian ? line[col] : line[col + 1];
+      jpeg_write_scanlines (cinfo, &buf8, 1);
+      free (buf8);
+    }
+  else
+    jpeg_write_scanlines (cinfo, &line, 1);
+}
+#endif
+
 static void *
 advance (Image * image)
 {
@@ -1554,12 +1595,9 @@ scan_it (FILE *ofp, void* pw)
 		  case OUTPUT_PDF:
 		  case OUTPUT_PDF_PER_PAGE:
 		    {
-		      SANE_Int image_type =
-			  (parm.format == SANE_FRAME_GRAY)?
-			      (parm.depth == 1? SANE_PDF_IMAGE_MONO: SANE_PDF_IMAGE_GRAY): SANE_PDF_IMAGE_COLOR;
-
 		      sane_pdf_start_page(pw, parm.pixels_per_line, parm.lines, resolution_value,
-					  image_type, SANE_PDF_ROTATE_OFF);
+					  pdf_image_type (parm.format, parm.depth),
+					  SANE_PDF_ROTATE_OFF);
 
 		      write_jpeg_header (parm.format, parm.pixels_per_line,
 					 parm.lines, resolution_value,
@@ -1735,34 +1773,8 @@ scan_it (FILE *ofp, void* pw)
 		  while(jpegrow + left >= parm.bytes_per_line)
 		    {
 		      memcpy(jpegbuf + jpegrow, buffer + idx, parm.bytes_per_line - jpegrow);
-		      if(parm.depth == 1)
-			{
-			  int col1, col8;
-			  JSAMPLE *buf8 = malloc(parm.bytes_per_line * 8);
-			  for(col1 = 0; col1 < parm.bytes_per_line; col1++)
-			    for(col8 = 0; col8 < 8; col8++)
-			      buf8[col1 * 8 + col8] = (jpegbuf[col1] & (1 << (8 - col8 - 1))) ? 0 : 0xff;
-		          jpeg_write_scanlines(&cinfo, &buf8, 1);
-			  free(buf8);
-			} else if(parm.depth == 16) {
-				// JPEG is an 8-bit format, so we need to throw away the low
-				// byte from each 16-bit value.
-				int col;
-				JSAMPLE *buf8 = malloc(parm.bytes_per_line/2);
-				for(col = 0; col < parm.bytes_per_line; col+=2) {
-					#ifdef WORDS_BIGENDIAN
-						// platform is big-endian, so we want the first byte of each pair
-						buf8[col/2] = jpegbuf[col];
-					#else
-						// platform is little-endian, so we want the second byte of each pair
-						buf8[col/2] = jpegbuf[col+1];
-					#endif
-				}
-				jpeg_write_scanlines(&cinfo, &buf8, 1);
-				free(buf8);
-			} else {
-		          jpeg_write_scanlines(&cinfo, &jpegbuf, 1);
-			}
+		      write_jpeg_line (&cinfo, jpegbuf, parm.bytes_per_line,
+				       parm.depth, native_big_endian);
 		      idx += parm.bytes_per_line - jpegrow;
 		      left -= parm.bytes_per_line - jpegrow;
 		      jpegrow = 0;
@@ -1847,7 +1859,8 @@ scan_it (FILE *ofp, void* pw)
       case OUTPUT_PDF:
       case OUTPUT_PDF_PER_PAGE:
 	sane_pdf_start_page (pw, parm.pixels_per_line, image.height,
-			     resolution_value, SANE_PDF_IMAGE_COLOR,
+			     resolution_value,
+			     pdf_image_type (parm.format, parm.depth),
 			     SANE_PDF_ROTATE_OFF);
 	write_jpeg_header (parm.format, parm.pixels_per_line,
 			   image.height, resolution_value,
@@ -1892,6 +1905,27 @@ scan_it (FILE *ofp, void* pw)
 	      memcpy (rowbuf, image.data + (size_t) row * rowbytes, rowbytes);
 	      write_png_line (png_ptr, rowbuf, rowbytes, parm.depth,
 			      SANE_TRUE);
+	    }
+	  free (rowbuf);
+	}
+      else
+#endif
+#ifdef HAVE_LIBJPEG
+      if (output_format == OUTPUT_JPEG || output_format == OUTPUT_PDF || output_format == OUTPUT_PDF_PER_PAGE)
+	{
+	  int rowbytes = image.width * image.num_channels;
+	  JSAMPLE *rowbuf = malloc (rowbytes);
+	  int row;
+	  if (!rowbuf)
+	    {
+	      fprintf (stderr, "%s: out of memory\n", prog_name);
+	      scanimage_exit (1);
+	    }
+	  for (row = 0; row < image.height; row++)
+	    {
+	      memcpy (rowbuf, image.data + (size_t) row * rowbytes, rowbytes);
+	      write_jpeg_line (&cinfo, rowbuf, rowbytes, parm.depth,
+			       SANE_TRUE);
 	    }
 	  free (rowbuf);
 	}

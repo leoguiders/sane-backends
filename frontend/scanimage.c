@@ -155,6 +155,14 @@ static char *full_optstring = NULL;
 static int accept_only_md5_auth = 0;
 static const char *icc_profile = NULL;
 
+#if defined HAVE_LIBPNG || defined HAVE_LIBJPEG
+# ifdef WORDS_BIGENDIAN
+static const SANE_Bool native_big_endian = SANE_TRUE;
+# else
+static const SANE_Bool native_big_endian = SANE_FALSE;
+# endif
+#endif
+
 static void fetch_options (SANE_Device * device);
 static void scanimage_exit (int);
 
@@ -1366,6 +1374,29 @@ write_jpeg_header (SANE_Frame format, int width, int height, int dpi, FILE *ofp,
 }
 #endif
 
+#ifdef HAVE_LIBPNG
+static void
+write_png_line (png_structp png_ptr, png_bytep line, int line_length,
+		int depth, SANE_Bool is_line_big_endian)
+{
+  int i;
+
+  if (depth == 1)
+    for (i = 0; i < line_length; i++)
+      line[i] = ~line[i];
+  /* SANE is endian-native, PNG is big-endian, */
+  /* see: https://www.w3.org/TR/2003/REC-PNG-20031110/#7Integers-and-byte-order */
+  if (depth == 16 && !is_line_big_endian)
+    for (i = 0; i < line_length; i += 2)
+      {
+	SANE_Byte LSB = line[i];
+	line[i] = line[i + 1];
+	line[i + 1] = LSB;
+      }
+  png_write_row (png_ptr, line);
+}
+#endif
+
 static void *
 advance (Image * image)
 {
@@ -1685,28 +1716,8 @@ scan_it (FILE *ofp, void* pw)
 		  while(pngrow + left >= parm.bytes_per_line)
 		    {
 		      memcpy(pngbuf + pngrow, buffer + idx, parm.bytes_per_line - pngrow);
-		      if(parm.depth == 1)
-			{
-			  int j;
-			  for(j = 0; j < parm.bytes_per_line; j++)
-			    pngbuf[j] = ~pngbuf[j];
-			}
-#ifndef WORDS_BIGENDIAN
-                      /* SANE is endian-native, PNG is big-endian, */
-                      /* see: https://www.w3.org/TR/2003/REC-PNG-20031110/#7Integers-and-byte-order */
-                      if (parm.depth == 16)
-                        {
-                          int j;
-                          for (j = 0; j < parm.bytes_per_line; j += 2)
-                            {
-                              SANE_Byte LSB;
-                              LSB = pngbuf[j];
-                              pngbuf[j] = pngbuf[j + 1];
-                              pngbuf[j + 1] = LSB;
-                            }
-                        }
-#endif
-		      png_write_row(png_ptr, pngbuf);
+		      write_png_line (png_ptr, pngbuf, parm.bytes_per_line,
+				      parm.depth, native_big_endian);
 		      idx += parm.bytes_per_line - pngrow;
 		      left -= parm.bytes_per_line - pngrow;
 		      pngrow = 0;
@@ -1865,6 +1876,27 @@ scan_it (FILE *ofp, void* pw)
 	}
 #endif
 
+#ifdef HAVE_LIBPNG
+      if (output_format == OUTPUT_PNG)
+	{
+	  int rowbytes = image.width * image.num_channels;
+	  png_bytep rowbuf = malloc (rowbytes);
+	  int row;
+	  if (!rowbuf)
+	    {
+	      fprintf (stderr, "%s: out of memory\n", prog_name);
+	      scanimage_exit (1);
+	    }
+	  for (row = 0; row < image.height; row++)
+	    {
+	      memcpy (rowbuf, image.data + (size_t) row * rowbytes, rowbytes);
+	      write_png_line (png_ptr, rowbuf, rowbytes, parm.depth,
+			      SANE_TRUE);
+	    }
+	  free (rowbuf);
+	}
+      else
+#endif
 	fwrite (image.data, 1, image.height * image.width * image.num_channels, ofp);
     }
 #ifdef HAVE_LIBPNG

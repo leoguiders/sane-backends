@@ -74,4 +74,52 @@ echo "---> Checking 16 bit color mode"
 cmp -s "$SRCFILE" "$OUTFILE" || exit 1
 echo "<--- 16 bit color mode succeeded"
 
+echo "---> Checking three-pass must buffer png"
+"$SCANIMAGE" -d test --mode Color --three-pass=yes --test-picture "Color pattern" \
+    --format png > "$OUTFILE" || exit 1
+file "$OUTFILE" | grep -q "PNG image data" || exit 1
+file "$OUTFILE" | grep -q "157 x 196" || exit 1
+echo "<--- three-pass must buffer png"
+
+echo "---> Checking three-pass must buffer jpeg"
+"$SCANIMAGE" -d test --mode Color --three-pass=yes --test-picture "Color pattern" \
+    --format jpeg > "$OUTFILE" || exit 1
+file "$OUTFILE" | grep -q "JPEG image data" || exit 1
+file "$OUTFILE" | grep -q "157x196" || exit 1
+echo "<--- three-pass must buffer jpeg"
+
+echo "---> Checking three-pass must buffer pdf"
+"$SCANIMAGE" -d test --mode Color --three-pass=yes --test-picture "Color pattern" \
+    --format pdf > "$OUTFILE" || exit 1
+file "$OUTFILE" | grep -q "PDF document" || exit 1
+echo "<--- three-pass must buffer pdf"
+
+echo "---> Checking unknown height must buffer png"
+"$SCANIMAGE" -d test --hand-scanner=yes --mode Color --test-picture "Color pattern" \
+    --format png > "$OUTFILE" || exit 1
+file "$OUTFILE" | grep -q "PNG image data" || exit 1
+file "$OUTFILE" | grep -q "216 x 334" || exit 1
+echo "<--- unknown height must buffer png"
+
+echo "---> Checking unknown height must buffer jpeg"
+"$SCANIMAGE" -d test --hand-scanner=yes --mode Color --test-picture "Color pattern" \
+    --format jpeg > "$OUTFILE" || exit 1
+file "$OUTFILE" | grep -q "JPEG image data" || exit 1
+file "$OUTFILE" | grep -q "216x334" || exit 1
+echo "<--- unknown height must buffer jpeg"
+
+echo "---> Checking unknown height must buffer pdf color"
+"$SCANIMAGE" -d test --hand-scanner=yes --mode Color --test-picture "Color pattern" \
+    --format pdf > "$OUTFILE" || exit 1
+file "$OUTFILE" | grep -q "PDF document" || exit 1
+grep -q "DeviceRGB" "$OUTFILE" || exit 1
+echo "<--- unknown height must buffer pdf color"
+
+echo "---> Checking unknown height must buffer pdf gray"
+"$SCANIMAGE" -d test --hand-scanner=yes --mode Gray --test-picture "Color pattern" \
+    --format pdf > "$OUTFILE" || exit 1
+file "$OUTFILE" | grep -q "PDF document" || exit 1
+grep -q "DeviceGray" "$OUTFILE" || exit 1
+echo "<--- unknown height must buffer pdf gray"
+
 echo "**** All tests passed"

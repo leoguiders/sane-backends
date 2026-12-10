@@ -1846,16 +1846,16 @@ scan_it (FILE *ofp, void* pw)
 #ifdef HAVE_LIBJPEG
       case OUTPUT_PDF:
       case OUTPUT_PDF_PER_PAGE:
-	sane_pdf_start_page ( pw, parm.pixels_per_line, parm.lines,
-	           resolution_value, SANE_PDF_IMAGE_COLOR,
-	           SANE_PDF_ROTATE_OFF);
+	sane_pdf_start_page (pw, parm.pixels_per_line, image.height,
+			     resolution_value, SANE_PDF_IMAGE_COLOR,
+			     SANE_PDF_ROTATE_OFF);
 	write_jpeg_header (parm.format, parm.pixels_per_line,
-			   parm.lines, resolution_value,
+			   image.height, resolution_value,
 			   ofp, &cinfo, &jerr);
       break;
       case OUTPUT_JPEG:
 	write_jpeg_header (parm.format, parm.pixels_per_line,
-			   parm.lines, resolution_value,
+			   image.height, resolution_value,
 			   ofp, &cinfo, &jerr);
       break;
 #endif

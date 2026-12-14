@@ -1127,12 +1127,19 @@ class NetworkTests(unittest.TestCase):
                 scanner.name[8:].encode(), ctypes.byref(handle)), 0)
             try:
                 self.assertEqual(library.sane_sp1130n_start(handle), 0)
-                deadline = time.monotonic() + 10
+
+                # The fixture's 100 us inter-chunk sleep takes ~1 ms on a CI
+                # runner, so a block costs ~120 ms and 128 blocks need ~16 s.
+                deadline = time.monotonic() + 60
                 while scanner.block < 132 and time.monotonic() < deadline:
                     time.sleep(0.01)
+
                 self.assertEqual(scanner.block, 132)
-                time.sleep(0.2)  # Simulate a frontend busy compressing its image.
+
+                # Simulate a frontend busy compressing its image.
+                time.sleep(1)
                 self.assertEqual(scanner.block, 132)
+
                 value = ctypes.c_int(5)
                 self.assertEqual(library.sane_sp1130n_control_option(
                     handle, 6, 1, ctypes.byref(value), None), 3)

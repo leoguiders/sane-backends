@@ -338,6 +338,7 @@ sane_exit(void)
 		cs3_xfree(device_list[i]);
 	}
 	cs3_xfree(device_list);
+  sanei_usb_exit();
 }
 
 SANE_Status

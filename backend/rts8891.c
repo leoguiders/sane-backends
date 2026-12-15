@@ -319,6 +319,8 @@ sane_init (SANE_Int * version_code, SANE_Auth_Callback authorize)
   if (version_code)
     *version_code = SANE_VERSION_CODE (SANE_CURRENT_MAJOR, SANE_CURRENT_MINOR, BUILD);
 
+  sanei_usb_init ();
+
   /* cold-plugging case : probe for already plugged devices */
   status = probe_rts8891_devices ();
 
@@ -2324,6 +2326,8 @@ sane_exit (void)
     }
   num_devices = 0;
 
+  sanei_usb_exit ();
+
   DBG (DBG_proc, "sane_exit: exit\n");
 }
 
@@ -2395,7 +2399,7 @@ probe_rts8891_devices (void)
   config.count = NUM_CFG_OPTIONS;
 
   /* init usb use */
-  sanei_usb_init ();
+  sanei_usb_scan_devices ();
 
   /* generic configure and attach function */
   status = sanei_configure_attach (RTS8891_CONFIG_FILE, &config,

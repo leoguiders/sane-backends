@@ -1,0 +1,1 @@
+dll: Fixed the build with glibc 2.43, where strchr() and strpbrk() return a const pointer for a const argument.

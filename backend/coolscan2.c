@@ -370,6 +370,7 @@ sane_exit (void)
       cs2_xfree (device_list[i]);
     }
   cs2_xfree (device_list);
+  sanei_usb_exit();
 }
 
 SANE_Status

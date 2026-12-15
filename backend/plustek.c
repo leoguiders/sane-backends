@@ -1633,6 +1633,7 @@ sane_exit( void )
 	auth         = NULL;
 	first_dev    = NULL;
 	first_handle = NULL;
+  sanei_usb_exit();
 }
 
 /** return a list of all devices

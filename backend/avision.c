@@ -9481,7 +9481,7 @@ sane_reload_devices (void)
   int linenumber = 0;
   int model_num = 0;
 
-  sanei_usb_init ();
+  sanei_usb_scan_devices ();
   fp = sanei_config_open (AVISION_CONFIG_FILE);
   if (fp <= (FILE*)0)
     {
@@ -9678,6 +9678,7 @@ sane_init (SANE_Int* version_code, SANE_Auth_Callback authorize)
   if (version_code)
     *version_code = SANE_VERSION_CODE (SANE_CURRENT_MAJOR, SANE_CURRENT_MINOR, BACKEND_BUILD);
 
+  sanei_usb_init ();
   sane_reload_devices ();
 
   return SANE_STATUS_GOOD;
@@ -9705,6 +9706,8 @@ sane_exit (void)
 
   free (firmware_file);
   firmware_file = NULL;
+
+  sanei_usb_exit ();
 }
 
 SANE_Status

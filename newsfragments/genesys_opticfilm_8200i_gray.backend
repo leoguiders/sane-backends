@@ -1,0 +1,1 @@
+genesys: Fix gray scans on the Plustek OpticFilm 8200i, which hung waiting for data.

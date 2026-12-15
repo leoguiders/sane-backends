@@ -425,6 +425,7 @@ sane_exit (void)
     }
   if (devlist) free(devlist);
   devlist=NULL;
+  sanei_usb_exit();
 }
 
 SANE_Status

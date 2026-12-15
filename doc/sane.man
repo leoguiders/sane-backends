@@ -863,7 +863,7 @@ You should get a list of PASSed tests. You can do the same with your backend
 by changing "test" to your backend's name.
 .PP
 So now scanning with
-.B scanimage (1)
+.BR scanimage (1)
 works and you want to use one of the graphical frontends like
 .BR xsane (1) ,
 .BR xscanimage (1) ", or"

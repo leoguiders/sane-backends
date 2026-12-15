@@ -936,8 +936,11 @@ void compute_session(const Genesys_Device* dev, ScanSession& s, const Genesys_Se
     s.output_startx = static_cast<unsigned>(
                 static_cast<int>(s.params.startx) + sensor.output_pixel_offset);
 
+    // The OpticFilm 8200i has no working hardware gray at all, so it also needs host-side gray
+    // when a color filter is selected (the merge node then keeps that channel).
     if (has_flag(dev->model->flags, ModelFlag::HOST_SIDE_GRAY) && s.params.channels == 1 &&
-        s.params.color_filter == ColorFilter::NONE)
+        (s.params.color_filter == ColorFilter::NONE ||
+         dev->model->model_id == ModelId::PLUSTEK_OPTICFILM_8200I))
     {
         s.use_host_side_gray = true;
         s.params.channels = 3;

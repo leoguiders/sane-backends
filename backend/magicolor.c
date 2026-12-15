@@ -2377,6 +2377,7 @@ sane_exit(void)
 {
 	DBG(5, "%s\n", __func__);
 	free_devices();
+	sanei_usb_exit();
 }
 
 SANE_Status
@@ -2387,7 +2388,7 @@ sane_get_devices(const SANE_Device ***device_list, SANE_Bool local_only)
 
 	DBG(5, "%s\n", __func__);
 
-	sanei_usb_init();
+	sanei_usb_scan_devices();
 
 	/* mark all existing scanners as missing, attach_one will remove mark */
 	for (s = first_dev; s; s = s->next) {

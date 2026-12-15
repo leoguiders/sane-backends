@@ -858,6 +858,8 @@ sane_exit (void)
       free (_pSaneDevList);
       _pSaneDevList = 0;
     }
+
+  sanei_usb_exit ();
 }
 
 

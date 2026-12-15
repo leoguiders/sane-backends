@@ -750,6 +750,7 @@ static int global_buffer_size = 64 * 1024;
  */
 static const SANE_Device **sane_devArray = NULL;
 static struct fujitsu *fujitsu_devList = NULL;
+static int fujitsu_usb_initialized = 0;
 
 /*
  * @@ Section 2 - SANE & scanner init code
@@ -835,7 +836,12 @@ sane_get_devices (const SANE_Device *** device_list, SANE_Bool local_only)
     s->missing = 1;
   }
 
-  sanei_usb_init();
+  if (!fujitsu_usb_initialized) {
+    sanei_usb_init();
+    fujitsu_usb_initialized = 1;
+  } else {
+    sanei_usb_scan_devices();
+  }
 
   /* set this to 64K before reading the file */
   global_buffer_size = 64 * 1024;
@@ -9266,6 +9272,11 @@ sane_exit (void)
 
   fujitsu_devList = NULL;
   sane_devArray = NULL;
+
+  if (fujitsu_usb_initialized) {
+    sanei_usb_exit();
+    fujitsu_usb_initialized = 0;
+  }
 
   DBG (10, "sane_exit: finish\n");
 }

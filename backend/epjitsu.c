@@ -4826,6 +4826,7 @@ sane_exit (void)
   sane_devArray = NULL;
 
   DBG (10, "sane_exit: finish\n");
+  sanei_usb_exit();
 }
 
 /*

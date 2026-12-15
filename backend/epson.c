@@ -2738,6 +2738,7 @@ sane_exit (void)
   }
 
   free (devlist);
+  sanei_usb_exit();
 }
 
 /*

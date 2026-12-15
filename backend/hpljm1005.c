@@ -378,6 +378,7 @@ sane_exit (void)
 	}
     }
   devlist_count = 0;
+  sanei_usb_exit();
 }
 
 SANE_Status

@@ -914,6 +914,7 @@ sane_exit(void)
 {
 	DBG(5, "%s\n", __func__);
 	free_devices();
+  sanei_usb_exit();
 }
 
 SANE_Status

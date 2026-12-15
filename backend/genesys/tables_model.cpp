@@ -2810,9 +2810,12 @@ void genesys_init_usb_device_tables()
     model.gpio_id = GpioId::PLUSTEK_OPTICFILM_8200I;
     model.motor_id = MotorId::PLUSTEK_OPTICFILM_8200I;
 
+    // Hardware gray scans hang (the head moves but no data reaches the buffer), so gray is
+    // scanned as color and reduced to the selected channel on the host.
     model.flags = ModelFlag::CUSTOM_GAMMA |
                   ModelFlag::DARK_CALIBRATION |
-                  ModelFlag::SHADING_REPARK;
+                  ModelFlag::SHADING_REPARK |
+                  ModelFlag::HOST_SIDE_GRAY;
 
     model.search_lines = 200;
     s_usb_devices->emplace_back(0x07b3, 0x130d, model);

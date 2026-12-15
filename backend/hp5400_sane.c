@@ -701,6 +701,7 @@ sane_exit (void)
 
 
 	FreeHp5400_internal();
+  sanei_usb_exit();
 }
 
 

@@ -2174,4 +2174,5 @@ sane_exit (void)
     }
 
   DBG (DBG_proc, "sane_exit: exit\n");
+  sanei_usb_exit();
 }

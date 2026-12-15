@@ -3532,6 +3532,8 @@ attach_one_scanner (SANE_String_Const devname)
   return SANE_STATUS_GOOD;
 }
 
+static SANE_Status Asic_Close (PAsic chip);
+
 static SANE_Status
 Asic_Open (PAsic chip, SANE_Byte *pDeviceName)
 {
@@ -3558,12 +3560,14 @@ Asic_Open (PAsic chip, SANE_Byte *pDeviceName)
     {
       DBG (DBG_ERR, "Asic_Open: sanei_usb_find_devices failed: %s\n",
 	   sane_strstatus (sane_status));
+      sanei_usb_exit ();
       return SANE_STATUS_INVAL;
     }
   /* open usb */
   if (device_name == NULL)
     {
       DBG (DBG_ERR, "Asic_Open: no scanner found\n");
+      sanei_usb_exit ();
       return SANE_STATUS_INVAL;
     }
   sane_status = sanei_usb_open (device_name, &chip->fd);
@@ -3571,6 +3575,7 @@ Asic_Open (PAsic chip, SANE_Byte *pDeviceName)
     {
       DBG (DBG_ERR, "Asic_Open: sanei_usb_open of %s failed: %s\n",
 	   device_name, sane_strstatus (sane_status));
+      sanei_usb_exit ();
       return SANE_STATUS_INVAL;
     }
 
@@ -3579,6 +3584,7 @@ Asic_Open (PAsic chip, SANE_Byte *pDeviceName)
   if (status != SANE_STATUS_GOOD)
     {
       sanei_usb_close (chip->fd);
+      sanei_usb_exit ();
       DBG (DBG_ASIC, "Asic_Open: OpenScanChip error\n");
       return status;
     }
@@ -3604,6 +3610,7 @@ Asic_Open (PAsic chip, SANE_Byte *pDeviceName)
   if (status != SANE_STATUS_GOOD)
     {
       DBG (DBG_ERR, "Asic_Open: SafeInitialChip error\n");
+      Asic_Close (chip);
       return status;
     }
 
@@ -3611,6 +3618,7 @@ Asic_Open (PAsic chip, SANE_Byte *pDeviceName)
   if (!pDeviceName)
     {
       DBG (DBG_ERR, "Asic_Open: not enough memory\n");
+      Asic_Close (chip);
       return SANE_STATUS_INVAL;
     }
   DBG (DBG_INFO, "Asic_Open: device %s successfully opened\n", pDeviceName);
@@ -3645,10 +3653,10 @@ Asic_Close (PAsic chip)
   if (status != SANE_STATUS_GOOD)
     {
       DBG (DBG_ERR, "Asic_Close: CloseScanChip error\n");
-      return status;
     }
 
   sanei_usb_close (chip->fd);
+  sanei_usb_exit ();
   chip->firmwarestate = FS_ATTACHED;
 
   DBG (DBG_ASIC, "Asic_Close: Exit\n");

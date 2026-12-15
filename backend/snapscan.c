@@ -804,6 +804,7 @@ void sane_exit (void)
         first_device = NULL;
     }
     n_devices = 0;
+  sanei_usb_exit();
 }
 
 

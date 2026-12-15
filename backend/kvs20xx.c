@@ -93,6 +93,7 @@ sane_exit (void)
       free ((void *) devlist);
       devlist = NULL;
     }
+  sanei_usb_exit();
 }
 
 static SANE_Status

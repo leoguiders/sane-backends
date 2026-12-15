@@ -66,10 +66,10 @@ The supported options are currently
 .BR calibrate ,
 .BR init_mode ,
 and
-.BR force_nibble
+.BR force_nibble .
 
 .TP
-.B ieee1284 port-name
+.B ieee1284 \fIport-name\fB
 Defines which port to use.  The format of port-name is OS dependent, based on
 the names presented by
 .BR libieee1284 (3).
@@ -77,7 +77,7 @@ Please only have one of these lines, or
 all but one will be ignored.
 
 .TP
-.B calibrate cal-file [port-name]
+.B calibrate cal-file \fI[port-name]\fB
 Defines which calibration file to use on a per-port basis.  If you only have
 one parport, the port-name argument may be omitted \- but be careful as this
 will cause problems on multi-scanner systems.  You may have as many of these
@@ -87,7 +87,7 @@ character is acceptable and will be expanded to the value of the
 environment variable.
 
 .TP
-.B init_mode <AUTO|FB620P|FB630P> [port-name]
+.B init_mode <AUTO|FB620P|FB630P> \fI[port-name]\fB
 Defines which initialisation (wake-up) mode to use on a per-port basis.
 If you only have one parport, the port-name argument may be omitted \- but
 be careful as this may cause problems on multi-scanner systems.
@@ -159,13 +159,17 @@ export SANE_DEBUG_CANON_PP=4
 .TP
 .B Brightness and Contrast
 These are not implemented, and probably never will be.  These appear to be
-implemented entirely in software.  Use GIMP or a similar program if you need
+implemented entirely in software.  Use
+.BR gimp (1)
+or a similar program if you need
 these features.
 .TP
 .B Descreen Mode
 This appears on our first analysis to be just oversampling with an
 anti-aliasing filter.  Again, it seems to be implemented entirely in software,
-so GIMP is your best bet for now.
+so
+.BR gimp (1)
+is your best bet for now.
 .TP
 .B Gamma Tables
 This is under investigation, but for now only a simple gamma profile (ie: the
@@ -208,7 +212,8 @@ Be aware that the scanner uses the green LEDs to read grey-scale scans, meaning
 green coloured things will appear lighter than normal, and red and blue
 coloured items will appear darker than normal.  For high-accuracy grey-scale
 scans of colour items, it's best just to scan in colour and convert to
-grey-scale in graphics software such as the GIMP.
+grey-scale in graphics software such as the
+.BR gimp (1).
 .PP
 .B FB620P/FB320P Caveats
 .PP
@@ -225,7 +230,7 @@ but not where another scan can be made.
 
 .SH "SEE ALSO"
 .BR sane (7),
-.BR sane\-dll(5),
+.BR sane\-dll (5),
 .BR libieee1284 (3),
 .br
 .I http://canon\-fb330p.sourceforge.net/

@@ -4565,5 +4565,6 @@ sane_exit (void)
       artec48u_device_free (dev);
     }
   XDBG ((5, "sane_exit: exit\n"));
+  sanei_usb_exit();
   return;
 }

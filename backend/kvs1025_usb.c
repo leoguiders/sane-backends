@@ -107,7 +107,7 @@ kv_usb_enum_devices (void)
 
   DBG (DBG_proc, "kv_usb_enum_devices: enter\n");
 
-  sanei_usb_init();
+  sanei_usb_scan_devices();
 
   sprintf(usb_str,"usb %#04x %#04x",VENDOR_ID,KV_S1020C);
   sanei_usb_attach_matching_devices(usb_str, attach_scanner_usb);

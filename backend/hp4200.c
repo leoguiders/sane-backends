@@ -2444,6 +2444,7 @@ sane_exit (void)
   n_devices = 0;
 
   DBG (DBG_proc, "sane_exit: exit\n");
+  sanei_usb_exit();
 }
 
 SANE_Status

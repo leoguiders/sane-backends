@@ -672,30 +672,34 @@ init (struct backend *be)
 
 
 static void
-add_alias (const char *line_param)
+add_alias (char *line)
 {
 #ifndef __BEOS__
-  const char *command;
+  char *command, *end;
   enum
   { CMD_ALIAS, CMD_HIDE }
   cmd;
-  const char *oldname, *oldend, *newname;
+  const char *oldname, *oldend, *newname, *rest, *cmd_pos;
   size_t oldlen, newlen;
   struct alias *alias;
-  char *line;
 
-  command = sanei_config_skip_whitespace (line_param);
+  cmd_pos = sanei_config_skip_whitespace (line);
+  if (!cmd_pos)
+    return;
+
+  command = line + (cmd_pos - line);
   if (!*command)
     return;
 
-  line = strchr (command, '#');
-  if (line)
-    *line = '\0';
+  end = strchr (command, '#');
+  if (end)
+    *end = '\0';
 
-  line = strpbrk (command, " \t");
-  if (!line)
+  end = strpbrk (command, " \t");
+  if (!end)
     return;
-  *line++ = '\0';
+  *end = '\0';
+  rest = end + 1;
 
   if (strcmp (command, "alias") == 0)
     cmd = CMD_ALIAS;
@@ -708,9 +712,9 @@ add_alias (const char *line_param)
   newname = NULL;
   if (cmd == CMD_ALIAS)
     {
-      char *newend;
+      const char *newend;
 
-      newname = sanei_config_skip_whitespace (line);
+      newname = sanei_config_skip_whitespace (rest);
       if (!*newname)
 	return;
       if (*newname == '\"')
@@ -724,10 +728,10 @@ add_alias (const char *line_param)
 	return;
 
       newlen = newend - newname;
-      line = (char *) (newend + 1);
+      rest = newend + 1;
     }
 
-  oldname = sanei_config_skip_whitespace (line);
+  oldname = sanei_config_skip_whitespace (rest);
   if (!*oldname)
     return;
   oldend = oldname + strcspn (oldname, " \t");

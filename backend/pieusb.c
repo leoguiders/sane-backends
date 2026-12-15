@@ -281,6 +281,7 @@ sane_exit (void)
         free (devlist);
         devlist = NULL;
     }
+  sanei_usb_exit();
 }
 
 /**

@@ -76,6 +76,7 @@ sane_exit (void)
   DBG (DBG_proc, "sane_exit: enter\n");
 
   kv_exit ();
+  sanei_usb_exit ();
 
   DBG (DBG_proc, "sane_exit: exit\n");
 }

@@ -960,6 +960,7 @@ sane_exit (void)
   devlist = 0;
 
   DBG (5, "sane_exit: exit\n");
+  sanei_usb_exit();
 }
 
 SANE_Status

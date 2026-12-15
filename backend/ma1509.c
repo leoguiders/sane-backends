@@ -1260,6 +1260,7 @@ sane_exit (void)
     free (devlist);
   devlist = 0;
   first_dev = 0;
+  sanei_usb_exit();
 }
 
 SANE_Status

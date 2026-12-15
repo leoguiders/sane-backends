@@ -1125,6 +1125,7 @@ sane_exit(void)
             sane_close(dev); /* implies flush */
 
     free_devices();
+  sanei_usb_exit();
 }
 
 SANE_Status

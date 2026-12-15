@@ -7,6 +7,9 @@
 SUBDIRS = backend sanei tools saned
 
 check_PROGRAMS = scanimage_cancel_test
+if have_usb_lifecycle_test
+check_PROGRAMS += usb_backend_lifecycle_test
+endif
 TESTS = $(check_PROGRAMS) scanimage.sh
 
 AM_CPPFLAGS += -I. -I$(srcdir) -I$(top_builddir)/include -I$(top_srcdir)/include
@@ -17,6 +20,9 @@ scanimage_cancel_test_SOURCES = scanimage_cancel_test.c \
     ../frontend/sicc.c ../frontend/stiff.c ../frontend/jpegtopdf.c
 scanimage_cancel_test_LDADD = ../backend/libsane.la ../sanei/libsanei.la \
     ../lib/liblib.la $(PNG_LIBS) $(JPEG_LIBS)
+
+usb_backend_lifecycle_test_SOURCES = usb_backend_lifecycle_test.c
+usb_backend_lifecycle_test_LDADD = $(DL_LIBS)
 
 if preloadable_backends_enabled
 if WITH_GENESYS_TESTS

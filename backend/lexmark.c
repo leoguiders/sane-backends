@@ -55,6 +55,9 @@ static const SANE_Device **sane_device_list = NULL;
 
 /* Program globals F.O - Should this be per device?*/
 static SANE_Bool initialized = SANE_FALSE;
+#ifndef FAKE_USB
+static SANE_Bool usb_initialized = SANE_FALSE;
+#endif
 
 static SANE_String_Const mode_list[] = {
   SANE_VALUE_SCAN_MODE_COLOR,
@@ -535,6 +538,7 @@ sane_init (SANE_Int * version_code,
 
 #ifndef FAKE_USB
   sanei_usb_init ();
+  usb_initialized = SANE_TRUE;
 #endif
 
   status = probe_lexmark_devices ();
@@ -558,9 +562,6 @@ sane_exit (void)
 
   DBG (2, "sane_exit\n");
 
-  if (!initialized)
-    return;
-
   for (lexmark_device = first_lexmark_device; lexmark_device;
        lexmark_device = next_lexmark_device)
     {
@@ -569,10 +570,22 @@ sane_exit (void)
       free (lexmark_device);
     }
 
-  if (sane_device_list)
-    free (sane_device_list);
+  first_lexmark_device = NULL;
+  num_lexmark_device = 0;
 
-  sanei_usb_exit();
+  if (sane_device_list)
+    {
+      free (sane_device_list);
+      sane_device_list = NULL;
+    }
+
+#ifndef FAKE_USB
+  if (usb_initialized)
+    {
+      sanei_usb_exit();
+      usb_initialized = SANE_FALSE;
+    }
+#endif
   initialized = SANE_FALSE;
 
   return;

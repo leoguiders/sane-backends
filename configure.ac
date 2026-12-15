@@ -434,6 +434,14 @@ AS_IF([test xyes = "x$with_usb" && test xyes != "x$have_usb"],
   [AC_MSG_ERROR([USB support requested but required libraries not found.])
   ])
 AM_CONDITIONAL([have_usblib], [test x != "x$USB_LIBS"])
+dnl The lifecycle test loads libtool modules from backend/.libs and counts FDs
+dnl through /proc, so restrict it to Linux builds with USB support.
+usb_lifecycle_test=no
+case $host_os in
+  linux*) test -n "$USB_LIBS" && usb_lifecycle_test=yes ;;
+esac
+AM_CONDITIONAL([have_usb_lifecycle_test],
+  [test "x$usb_lifecycle_test" = "xyes"])
 
 dnl ******************************************************************
 dnl Check for libcurl availability

@@ -32,9 +32,9 @@ check.local:
 	for mode in ascii html-backends-split html-mfgs xml statistics usermap db udev udev+acl udev+hwdb hwdb plist hal hal-new; \
 	do \
 	  $(SANEDESC) -m $$mode -s $(srcdir)/data >$$mode.res ;\
-	  grep -v "sane-backends 1\.[0-9]\.[0-9]\+\([-.0-9a-fgdirty]\+\)\?$$" \
+	  grep -v "from sane-backends " \
 	       $(srcdir)/data/$$mode.ref >$$mode.ref.flt 2>/dev/null ;\
-	  grep -v "sane-backends 1\.[0-9]\.[0-9]\+\([-.0-9a-fgdirty]\+\)\?$$" \
+	  grep -v "from sane-backends " \
 	       $$mode.res >$$mode.flt 2>/dev/null ;\
 	  if diff $$mode.ref.flt $$mode.flt ; \
 	  then \

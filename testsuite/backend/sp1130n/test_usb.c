@@ -232,7 +232,7 @@ bulk_transfers (void)
   reset ();
   struct sanei_sp1130n_usb *usb;
   assert (sanei_sp1130n_usb_open ("usb:001:002", &usb) == SANE_STATUS_GOOD);
-  atomic_bool cancelled = ATOMIC_VAR_INIT (0);
+  atomic_bool cancelled = 0;
   struct sanei_sp1130n_io io = sanei_sp1130n_usb_io (usb, &cancelled);
   assert (io.cancelled == &cancelled && !io.network);
   assert (!io.recover_inquiry && !io.recover_image && !io.image_recovery_done);

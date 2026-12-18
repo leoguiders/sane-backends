@@ -365,7 +365,7 @@ invalid_and_cancelled (void)
   assert (sanei_sp1130n_postprocess (&page, &defaults, 300, NULL, &result) ==
           SANE_STATUS_INVAL);
   page = original;
-  atomic_bool cancelled = ATOMIC_VAR_INIT (1);
+  atomic_bool cancelled = 1;
   result.blank = 1;
   assert (sanei_sp1130n_postprocess (&page, &defaults, 300, &cancelled,
                                    &result) == SANE_STATUS_CANCELLED);
@@ -416,7 +416,7 @@ allocation_failure_and_cancel (void)
        i < sizeof cancellations / sizeof cancellations[0]; ++i)
     {
       struct sanei_sp1130n_page page = copy_page (&fixture), before = page;
-      atomic_bool cancelled = ATOMIC_VAR_INIT (0);
+      atomic_bool cancelled = 0;
       arm_allocations (0, cancellations[i], &cancelled);
       result.blank = 1;
       assert (sanei_sp1130n_postprocess (&page, &options, 300, &cancelled,

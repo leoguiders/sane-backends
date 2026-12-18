@@ -656,7 +656,6 @@ scan_devices(void){
     continue;
 
       DBG (4, "    attach_matching_devices(%s)\n", config_line);
-      sanei_usb_init();
       sanei_usb_attach_matching_devices (config_line, attach_one);
     }
 
@@ -676,6 +675,15 @@ sane_init (SANE_Int *version_code, SANE_Auth_Callback authorize)
   if (version_code)
     *version_code = SANE_VERSION_CODE (SANE_CURRENT_MAJOR, SANE_CURRENT_MINOR, BUILD);
 
+
+  /* Once, here, and matched by the single sanei_usb_exit() in sane_exit().
+     It used to be called inside scan_devices()' configuration loop, which
+     sane_get_devices() also runs, so an init/enumerate/exit cycle called it
+     twice against one exit. sanei_usb_init() re-runs libusb_init() over the
+     same context pointer rather than refusing, so the first context was
+     orphaned outright and the reference count never fell back to zero to
+     release the second. */
+  sanei_usb_init ();
 
   SANE_Status status = scan_devices();
   initialized = SANE_TRUE;

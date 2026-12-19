@@ -36,8 +36,11 @@ escl_test_CPPFLAGS = $(AM_CPPFLAGS) -I$(top_srcdir) -I$(top_srcdir)/include \
 	$(JPEG_CFLAGS) $(PNG_CFLAGS) $(TIFF_CFLAGS) $(POPPLER_GLIB_CFLAGS) \
 	$(XML_CFLAGS) $(libcurl_CFLAGS) $(AVAHI_CFLAGS) -DBACKEND_NAME=escl
 escl_test_LDADD = ../../backend/libescl.la \
+	../../sanei/sanei_init_debug.lo \
+	../../sanei/sanei_constrain_value.lo \
+	../../sanei/sanei_config.lo \
 	$(MATH_LIB) $(libcurl_LIBS) $(XML_LIBS) $(PNG_LIBS) $(JPEG_LIBS) $(TIFF_LIBS) \
-	$(POPPLER_GLIB_LIBS) $(SANEI_THREAD_LIBS)
+	$(POPPLER_GLIB_LIBS) $(AVAHI_LIBS) $(SANEI_THREAD_LIBS)
 endif
 endif
 endif

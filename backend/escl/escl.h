@@ -247,6 +247,7 @@ SANE_Status escl_device_add(int port_nb,
                             const char *is,
                             const char *uuid,
                             char *type);
+SANE_Status escl_parse_name(SANE_String_Const name, ESCL_Device *device);
 
 SANE_Status escl_status(const ESCL_Device *device,
                         int source,

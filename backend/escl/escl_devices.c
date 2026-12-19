@@ -106,8 +106,13 @@ resolve_callback(AvahiServiceResolver *r, AvahiIfIndex interface,
 #ifdef ENABLE_IPV6
             if (protocol == AVAHI_PROTO_INET6 && strchr(b, ':'))
             {
-		if ( asprintf( &psz_addr, "[%s]", b ) == -1 )
-		   break;
+		struct in6_addr ipv6_address;
+		if (inet_pton(AF_INET6, b, &ipv6_address) == 1 &&
+		    IN6_IS_ADDR_LINKLOCAL(&ipv6_address) && interface > 0) {
+		    if (asprintf(&psz_addr, "[%s%%25%d]", b, interface) == -1)
+		        break;
+		} else if (asprintf(&psz_addr, "[%s]", b) == -1)
+		    break;
 	    }
             else
 #endif

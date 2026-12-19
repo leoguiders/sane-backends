@@ -282,8 +282,6 @@ escl_free_sane_device_list(void)
     devlist = NULL;
 }
 
-SANE_Status escl_parse_name(SANE_String_Const name, ESCL_Device *device);
-
 static SANE_Status
 escl_check_and_add_device(ESCL_Device *current)
 {
@@ -1289,19 +1287,32 @@ escl_parse_name(SANE_String_Const name, ESCL_Device *device)
         return SANE_STATUS_INVAL;
     }
 
-    port_str = strchr(host, ':');
-    if (port_str == NULL) {
-        DBG(10, "Port missing from URL: %s", name);
-        return SANE_STATUS_INVAL;
+    if (*host == '[') {
+        SANE_String_Const host_end = strchr(host + 1, ']');
+        if (!host_end || host_end[1] != ':') {
+            DBG(10, "Invalid bracketed host in URL: %s", name);
+            return SANE_STATUS_INVAL;
+        }
+        port_str = host_end + 2;
+        device->ip_address = strndup(host, host_end - host + 1);
+    } else {
+        port_str = strchr(host, ':');
+        if (port_str == NULL) {
+            DBG(10, "Port missing from URL: %s", name);
+            return SANE_STATUS_INVAL;
+        }
+        device->ip_address = strndup(host, port_str - host);
+        port_str++;
     }
-    port_str++;
+    if (!device->ip_address)
+        return SANE_STATUS_NO_MEM;
     device->port_nb = atoi(port_str);
     if (device->port_nb < 1 || device->port_nb > 65535) {
         DBG(10, "Invalid port number in URL: %s", name);
+        free(device->ip_address);
+        device->ip_address = NULL;
         return SANE_STATUS_INVAL;
     }
-
-    device->ip_address = strndup(host, port_str - host - 1);
     return SANE_STATUS_GOOD;
 }
 

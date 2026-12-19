@@ -22,14 +22,6 @@
 #include <unistd.h>
 
 static int failures;
-int sanei_debug_escl;
-
-void
-sanei_debug_escl_call(int level, const char *message, ...)
-{
-    (void)level;
-    (void)message;
-}
 
 SANE_String_Const
 sane_strstatus(SANE_Status status)
@@ -45,6 +37,48 @@ expect_status(const char *name, SANE_Status actual, SANE_Status expected)
         fprintf(stderr, "%s: got %d, expected %d\n", name, actual, expected);
         failures++;
     }
+}
+
+static void
+check_device_url(const char *url, SANE_Status expected_status,
+                 const char *expected_address, int expected_port,
+                 SANE_Bool expected_https)
+{
+    ESCL_Device device = { 0 };
+    SANE_Status status = escl_parse_name(url, &device);
+
+    if (status != expected_status) {
+        fprintf(stderr, "parse URL %s: got status %d, expected %d\n",
+                url, status, expected_status);
+        failures++;
+    } else if (status == SANE_STATUS_GOOD &&
+               (!device.ip_address ||
+                strcmp(device.ip_address, expected_address) != 0 ||
+                device.port_nb != expected_port ||
+                device.https != expected_https)) {
+        fprintf(stderr, "parse URL %s: parsed address/port/scheme incorrectly\n",
+                url);
+        failures++;
+    }
+    free(device.ip_address);
+    free(device.type);
+    free(device.unix_socket);
+}
+
+static void
+test_parse_ipv6_device_urls(void)
+{
+    check_device_url("http://192.168.1.67:80", SANE_STATUS_GOOD,
+                     "192.168.1.67", 80, SANE_FALSE);
+    check_device_url("https://[FE80::A6D7:3CFF:FEE7:9AEA]:443",
+                     SANE_STATUS_GOOD,
+                     "[FE80::A6D7:3CFF:FEE7:9AEA]", 443, SANE_TRUE);
+    check_device_url("https://[FE80::A6D7:3CFF:FEE7:9AEA%25wlp2s0]:443",
+                     SANE_STATUS_GOOD,
+                     "[FE80::A6D7:3CFF:FEE7:9AEA%25wlp2s0]", 443,
+                     SANE_TRUE);
+    check_device_url("https://[FE80::A6D7:3CFF:FEE7:9AEA%25wlp2s0]443",
+                     SANE_STATUS_INVAL, NULL, 0, SANE_FALSE);
 }
 
 static void
@@ -761,6 +795,7 @@ test_status_reload_when_no_images(void)
 int
 main(void)
 {
+    test_parse_ipv6_device_urls();
     test_http_status();
     test_disable_https_config_option();
     test_model_hacks();

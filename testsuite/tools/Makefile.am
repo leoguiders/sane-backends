@@ -16,7 +16,7 @@ EXTRA_DIST = data/testfile.desc data/ascii.ref data/db.ref data/hal-new.ref \
 	     data/hal.ref data/html-backends-split.ref data/html-mfgs.ref \
 	     data/hwdb.ref data/plist.ref data/statistics.ref \
 	     data/udev+acl.ref data/udev+hwdb.ref data/udev.ref \
-	     data/usermap.ref data/xml.ref
+	     data/usermap.ref data/xml.ref descriptions.sh
 CLEANFILES = $(OUTFILES) *.flt
 
 all: help
@@ -44,6 +44,22 @@ check.local:
 		pass=false ; \
 	  fi; \
 	done ;\
+	echo "**** Testing $(SANEDESC) with the description files" ; \
+	if SANEDESC=$(SANEDESC) $(SHELL) $(srcdir)/descriptions.sh \
+	    $(top_srcdir)/doc/descriptions \
+	    $(top_srcdir)/doc/descriptions-external ; \
+	then \
+	  echo "PASS: descriptions.sh" ; \
+	else \
+	  status=$$? ; \
+	  if test $$status -eq 77 ; \
+	  then \
+	    echo "SKIP: descriptions.sh" ; \
+	  else \
+	    echo "FAIL: descriptions.sh" ; \
+	    pass=false ; \
+	  fi ; \
+	fi ; \
 	if `$$pass`; then \
 	  echo "================" ; \
 	  echo "All tests passed" ; \

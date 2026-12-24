@@ -8,3 +8,6 @@ sane-desc
 	 sane-desc is run for all known modes, using a test 'desc' file.
 The output is compared to a reference file for the same mode. Test fails
 if they are different.
+
+The description files of all backends are checked too. sane-desc is run
+over them and the test fails on any warning or error it reports.

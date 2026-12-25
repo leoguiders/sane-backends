@@ -1139,7 +1139,7 @@
 
 :model      "L3230 Series"
 :interface  "USB"
-:usbid      "0x04b8" "0x11C7"
+:usbid      "0x04b8" "0x11c7"
 :status     :complete
 
 :model      "L3310 Series"

@@ -256,13 +256,17 @@ unit. This option is only activated if the TPU is selected as scan
 source. Valid options are "Negative Film" and "Positive Film".
 
 The
-.B \-\-focus\-position
-option selects the focus position for all scans. Valid options are "Focus
-2.5mm above glass" and "Focus on glass". The focus on the 2.5mm point
-above the glass is necessary for scans with the transparency unit, so
-that the scanner can focus on the film if one of the film holders is used.
-This option is only functional for selected scanners, all other scanners
-will ignore this option.
+.B \-\-focus
+option sets the focus position for all scans, from 0 to 254. 64 is the
+surface of the glass, 89 is 2.5mm above it, where the film is if one of the
+film holders is used. Selecting a scan source sets one of these two values.
+This option is only available on scanners with an adjustable focus.
+
+The
+.B \-\-autofocus
+option lets the scanner find the focus position in the middle of the scan
+area. Valid options are "yes" and "no". The default is "no". This option is
+only available on scanners with an adjustable focus.
 
 The
 .B \-\-bay

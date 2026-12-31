@@ -5,7 +5,7 @@
 ##  This file is part of the "Sane" build infra-structure.  See
 ##  included LICENSE file for license information.
 
-AM_CPPFLAGS += -I. -I$(srcdir) -I$(top_builddir)/include -I$(top_srcdir)/include $(USB_CFLAGS) -DLIBDIR="\"$(libdir)/sane\""
+AM_CPPFLAGS += -I. -I$(srcdir) -I$(top_builddir)/include -I$(top_srcdir)/include $(USB_CFLAGS) $(UDEV_CFLAGS) -DLIBDIR="\"$(libdir)/sane\""
 
 AM_LDFLAGS += $(STRICT_LDFLAGS)
 # The -rpath option is added because we are creating _LTLIBRARIES based
@@ -25,7 +25,9 @@ BUILT_SOURCES =
 # the implicit dependency, automake does not notice the need to clean
 # up the dependency tracking file.
 EXTRA_DIST = sane_strstatus.c
+EXTRA_DIST += sane_watch.c
 CLEANFILES = $(DEPDIR)/sane_strstatus.Plo
+CLEANFILES += $(DEPDIR)/sane_watch.Plo
 
 all: becfg
 
@@ -2022,8 +2024,9 @@ libsane_dll_la_LIBADD = $(COMMON_LIBS) \
     ../sanei/sanei_init_debug.lo \
     ../sanei/sanei_constrain_value.lo \
     ../sanei/sanei_config.lo \
+    sane_watch.lo \
     sane_strstatus.lo \
-    $(DL_LIBS)
+    $(DL_LIBS) $(UDEV_LIBS)
 EXTRA_DIST += dll.conf.in
 # TODO: Why is this distributed but not installed?
 EXTRA_DIST += dll.aliases
@@ -2113,7 +2116,8 @@ libsane_la_LIBADD = $(COMMON_LIBS) \
     ../sanei/sanei_init_debug.lo \
     ../sanei/sanei_constrain_value.lo \
     ../sanei/sanei_config.lo \
-    $(PRELOADABLE_BACKENDS_LIBS) $(DL_LIBS) $(XML_LIBS)
+    sane_watch.lo \
+    $(PRELOADABLE_BACKENDS_LIBS) $(DL_LIBS) $(XML_LIBS) $(UDEV_LIBS)
 
 # WARNING: Automake is getting this wrong so have to do it ourselves.
 libsane_la_DEPENDENCIES = ../lib/liblib.la \
@@ -2122,4 +2126,5 @@ libsane_la_DEPENDENCIES = ../lib/liblib.la \
     ../sanei/sanei_init_debug.lo \
     ../sanei/sanei_constrain_value.lo \
     ../sanei/sanei_config.lo \
+    sane_watch.lo \
     $(PRELOADABLE_BACKENDS_DEPS)

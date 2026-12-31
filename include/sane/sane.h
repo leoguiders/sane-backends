@@ -241,6 +241,17 @@ extern SANE_Status sane_get_select_fd (SANE_Handle handle,
 				       SANE_Int * fd);
 extern SANE_String_Const sane_strstatus (SANE_Status status);
 
+/* device event notifications, no prior sane_init required */
+#define SANE_EVENT_DEVICE_LIST_CHANGED	(1 << 0)	/* device list may have changed */
+
+typedef void (*SANE_Device_Event_Callback) (SANE_Word events, void *user_data);
+
+extern SANE_Status sane_watch_init (SANE_Device_Event_Callback callback,
+				    void *user_data);
+extern SANE_Status sane_watch_get_fd (SANE_Int * fd);
+extern SANE_Status sane_watch_process_events (void);
+extern SANE_Status sane_watch_exit (void);
+
 #ifdef __cplusplus
 }
 #endif

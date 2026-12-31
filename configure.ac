@@ -159,6 +159,33 @@ AS_IF([test xno != "x$with_avahi"],
 
 AM_CONDITIONAL([have_libavahi], [test x != "x$AVAHI_LIBS"])
 
+dnl **************************************************************
+dnl Check for libudev availability
+dnl **************************************************************
+
+AC_ARG_WITH(udev,
+  AS_HELP_STRING([--with-udev],
+    [enable udev support @<:@default=check@:>@]),
+  [],
+  [with_udev=check])
+
+AS_IF([test xno != "x$with_udev"],
+  [PKG_CHECK_MODULES(UDEV, [libudev],
+    [with_udev=yes
+    ],
+    [AS_IF([test xcheck != "x$with_udev"],
+       [AC_MSG_ERROR([udev support requested but not found])])
+     with_udev=no
+    ])
+  ])
+
+AS_IF([test xno != "x$with_udev"],
+  [AC_DEFINE([HAVE_LIBUDEV], [1],
+    [Define to 1 if you have libudev])])
+
+AC_SUBST(UDEV_CFLAGS)
+AC_SUBST(UDEV_LIBS)
+
 dnl check sane to make sure we don't have two installations
 AC_CHECK_LIB(sane, sane_init, LIBSANE_EXISTS="yes")
 

@@ -7,7 +7,7 @@ variables:
   REGISTRY_HUB: "registry.gitlab.com/sane-project/ci-envs"
   CONFIGURE_MINI: ""
   CONFIGURE_FULL: "--with-usb --with-usb-record-replay --with-avahi --enable-pnm-backend --with-libcurl --with-poppler-glib"
-  CONFIGURE_NONE: "--without-usb --without-usb-record-replay --without-avahi --without-libcurl --without-poppler-glib --without-snmp --without-systemd --without-v4l"
+  CONFIGURE_NONE: "--without-usb --without-usb-record-replay --without-avahi --without-libcurl --without-poppler-glib --without-snmp --without-systemd --without-v4l --without-udev"
 
 stages:
   - tarball
@@ -97,6 +97,7 @@ debian-12-none:
   variables:
     CONFIGURE_OPTS: "$CONFIGURE_NONE"
     MAKE_FLAGS: "CFLAGS=-Werror CXXFLAGS=-Werror"
+    RUN_TESTS: "yes"
   <<: *compile_definition
 
 # Checks that the build and the test suite work with IPv6 support

@@ -6,7 +6,7 @@
 
 SUBDIRS = backend sanei tools saned
 
-check_PROGRAMS = scanimage_cancel_test
+check_PROGRAMS = scanimage_cancel_test sane_watch_test
 if have_usb_lifecycle_test
 check_PROGRAMS += usb_backend_lifecycle_test
 endif
@@ -23,6 +23,10 @@ scanimage_cancel_test_LDADD = ../backend/libsane.la ../sanei/libsanei.la \
 
 usb_backend_lifecycle_test_SOURCES = usb_backend_lifecycle_test.c
 usb_backend_lifecycle_test_LDADD = $(DL_LIBS)
+
+sane_watch_test_SOURCES = sane_watch_test.c
+sane_watch_test_CPPFLAGS = $(AM_CPPFLAGS) $(UDEV_CFLAGS)
+sane_watch_test_LDADD = ../backend/libsane.la ../lib/liblib.la $(UDEV_LIBS)
 
 if preloadable_backends_enabled
 if WITH_GENESYS_TESTS

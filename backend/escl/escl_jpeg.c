@@ -281,6 +281,7 @@ escl_jpeg_stream_start(capabilities_t *scanner,
     if (pipe(stream->pipefd) != 0)
         goto error;
     stream->write_fd = stream->pipefd[1];
+    stream->pipefd[1] = -1;     /* owned by write_fd from here on */
     if (pthread_create(&stream->thread, NULL, stream_worker, stream) != 0)
         goto error;
     stream->thread_started = SANE_TRUE;

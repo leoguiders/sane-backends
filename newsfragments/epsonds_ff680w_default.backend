@@ -1,0 +1,1 @@
+epsonds: change default LUT profile for FastFoto FF-680W from office document (lut_id 2) to linear (lut_id 0) to avoid crushing shadows on photos.

@@ -3473,6 +3473,19 @@ print_udev (void)
   int i;
 
   print_udev_header ();
+
+  /* PRODUCT is present on remove uevents, ATTR is not */
+  while (usbid)
+    {
+      printf ("ACTION==\"remove\", SUBSYSTEM==\"usb\", "
+	      "ENV{DEVTYPE}==\"usb_device\", ENV{PRODUCT}==\"%x/%x/*\", "
+	      "ENV{libsane_matched}=\"yes\"\n",
+	      (unsigned int) strtoul (usbid->usb_vendor_id, NULL, 16),
+	      (unsigned int) strtoul (usbid->usb_product_id, NULL, 16));
+      usbid = usbid->next;
+    }
+  printf ("\n");
+
   printf("ACTION==\"remove\", GOTO=\"libsane_rules_end\"\n"
 	 "ENV{DEVTYPE}==\"usb_device\", GOTO=\"libsane_create_usb_dev\"\n"
 	 "SUBSYSTEMS==\"scsi\", GOTO=\"libsane_scsi_rules_begin\"\n"
@@ -3494,6 +3507,7 @@ print_udev (void)
 	 "LABEL=\"libsane_usb_rules_begin\"\n"
 	 "\n");
 
+  usbid = create_usbids_table ();
   while (usbid)
     {
       manufacturer_model_type * name = usbid->name;
@@ -3653,9 +3667,23 @@ static void
 print_udevhwdb (void)
 {
   scsiid_type *scsiid = create_scsiids_table ();
+  usbid_type *usbid = create_usbids_table ();
   int i;
 
   print_udevhwdb_header ();
+
+  /* PRODUCT is present on remove uevents, ATTR is not */
+  while (usbid)
+    {
+      printf ("ACTION==\"remove\", SUBSYSTEM==\"usb\", "
+	      "ENV{DEVTYPE}==\"usb_device\", ENV{PRODUCT}==\"%x/%x/*\", "
+	      "ENV{libsane_matched}=\"yes\"\n",
+	      (unsigned int) strtoul (usbid->usb_vendor_id, NULL, 16),
+	      (unsigned int) strtoul (usbid->usb_product_id, NULL, 16));
+      usbid = usbid->next;
+    }
+  printf ("\n");
+
   printf("ACTION==\"remove\", GOTO=\"libsane_rules_end\"\n\n");
 
   printf("# The following rule will disable USB autosuspend for the device\n");
